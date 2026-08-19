@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ged-api
+  namespace: randohost
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ged-api
+  template:
+    metadata:
+      labels:
+        app: ged-api
+    spec:
+      containers:
+        - name: ged-api
+          image: ghcr.io/matteobadet/randohost-ged-api:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: randohost-ged-postgres
+            - secretRef:
+                name: randohost-minio
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: Storage__Endpoint
+              value: minio.shared-data.svc.cluster.local:9000
+            - name: Storage__PublicEndpoint
+              value: https://storage.mbadet.fr
+            - name: Storage__BucketName
+              value: randohost-media
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 384Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-api
+  namespace: randohost
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-api
+  template:
+    metadata:
+      labels:
+        app: user-api
+    spec:
+      containers:
+        - name: user-api
+          image: ghcr.io/matteobadet/randohost-user-api:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: randohost-users-postgres
+            - secretRef:
+                name: randohost-minio
+            - secretRef:
+                name: randohost-jwt
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: Storage__Endpoint
+              value: minio.shared-data.svc.cluster.local:9000
+            - name: Storage__PublicEndpoint
+              value: https://storage.mbadet.fr
+            - name: Storage__AvatarBucket
+              value: randohost-avatars
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 384Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front
+  namespace: randohost
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: front
+  template:
+    metadata:
+      labels:
+        app: front
+    spec:
+      containers:
+        - name: front
+          image: ghcr.io/matteobadet/randohost-front:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 150m
+              memory: 128Mi

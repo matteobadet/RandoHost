@@ -1,0 +1,69 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ged-api
+        uses: docker/build-push-action@v6
+        with:
+          context: back/GED/MediaManager
+          file: back/GED/MediaManager/MediaManager.API/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/randohost-ged-api:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/randohost-ged-api:latest
+
+      - name: Build and push user-api
+        uses: docker/build-push-action@v6
+        with:
+          context: back/UserManager
+          file: back/UserManager/UserManager.API/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/randohost-user-api:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/randohost-user-api:latest
+
+      - name: Build and push front
+        uses: docker/build-push-action@v6
+        with:
+          context: front
+          file: front/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/randohost-front:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/randohost-front:latest
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+
+      - name: Apply manifests (creates on first run, updates otherwise)
+        run: |
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/randohost-ged-api:latest|ghcr.io/${{ github.repository_owner }}/randohost-ged-api:${{ github.sha }}|" k8s/deployment.yaml
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/randohost-user-api:latest|ghcr.io/${{ github.repository_owner }}/randohost-user-api:${{ github.sha }}|" k8s/deployment.yaml
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/randohost-front:latest|ghcr.io/${{ github.repository_owner }}/randohost-front:${{ github.sha }}|" k8s/deployment.yaml
+          kubectl apply -f k8s/namespace.yaml -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/ingress.yaml
+          kubectl rollout status deployment/ged-api -n randohost
+          kubectl rollout status deployment/user-api -n randohost
+          kubectl rollout status deployment/front -n randohost

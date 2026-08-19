@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ged-api
+  namespace: randohost
+spec:
+  selector:
+    app: ged-api
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-api
+  namespace: randohost
+spec:
+  selector:
+    app: user-api
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front
+  namespace: randohost
+spec:
+  selector:
+    app: front
+  ports:
+    - port: 80
+      targetPort: 80
