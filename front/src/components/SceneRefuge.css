@@ -1,0 +1,149 @@
+.rh-scene {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 2rem clamp(1rem, 7vw, 8rem);
+  background: #8fbbd8;
+}
+
+.rh-scene .lp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rh-scene polygon[class] {
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.rh-scene .dn-night {
+  opacity: 0;
+}
+
+.dark .rh-scene .dn-night {
+  opacity: 1;
+}
+
+.dark .rh-scene .dn-day {
+  opacity: 0;
+}
+
+.rh-scene .win {
+  fill: #3d5a78;
+}
+
+.dark .rh-scene .win {
+  fill: #ffc766;
+}
+
+.dark .rh-scene .mark,
+.dark .rh-scene .sign {
+  filter: brightness(0.55) saturate(0.8);
+}
+
+.rh-scene .puff {
+  fill: #fff6ec;
+  opacity: 0;
+}
+
+.dark .rh-scene .puff {
+  fill: #a99cc4;
+}
+
+/* la carte du formulaire, en tons chauds */
+.rh-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 27rem;
+  padding: 2.5rem 2.25rem;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card) / 0.93);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 28px;
+  box-shadow: 0 30px 70px -25px rgb(30 20 60 / 0.55);
+}
+
+.dark .rh-panel {
+  border-color: rgb(255 214 170 / 0.18);
+}
+
+@media (max-width: 720px) {
+  /* carte en haut : le refuge reste visible dessous */
+  .rh-scene {
+    justify-content: center;
+    align-items: flex-start;
+    padding-block: 1rem;
+  }
+
+  .rh-panel {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .rh-panel > div:first-child {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rh-scene .rh-drift {
+    will-change: transform;
+    animation: rh-drift 80s ease-in-out infinite alternate;
+  }
+
+  .rh-scene .rh-drift-slow {
+    will-change: transform;
+    animation: rh-drift 120s ease-in-out infinite alternate-reverse;
+  }
+
+  .rh-scene .rh-birds {
+    will-change: transform;
+    animation: rh-birds 50s linear infinite;
+  }
+
+  .rh-scene .rh-twinkle {
+    will-change: transform;
+  }
+
+  .dark .rh-scene .tw {
+    animation: rh-twinkle 3.5s ease-in-out infinite;
+  }
+
+  .rh-scene .rh-smoke {
+    will-change: transform;
+  }
+
+  .rh-scene .puff {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rh-puff 7s linear infinite;
+  }
+}
+
+@keyframes rh-drift {
+  from { transform: translateX(-28px); }
+  to { transform: translateX(28px); }
+}
+
+@keyframes rh-birds {
+  from { transform: translate(-8vw, 8px); }
+  to { transform: translate(18vw, -28px); }
+}
+
+@keyframes rh-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes rh-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.45); }
+  12% { opacity: 0.8; }
+  55% { opacity: 0.4; }
+  100% { opacity: 0; transform: translate(70px, -150px) scale(2.4); }
+}

@@ -5,6 +5,7 @@ import { useThemeStore } from '@/stores/themeStore'
 import { usePermission } from '@/hooks/usePermission'
 import { logout } from '@/api/auth'
 import { cn } from '@/lib/utils'
+import { CrestBand } from '@/components/CrestBand'
 import type { ReactNode } from 'react'
 
 const navItems = [
@@ -72,6 +73,7 @@ export function Layout({ children }: { children: ReactNode }) {
               {label}
             </Link>
           ))}
+          <CrestBand />
         </nav>
 
         {/* Main */}
